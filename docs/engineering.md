@@ -69,6 +69,13 @@
 - 自身写回剪贴板时添加私有来源标记，监控必须忽略该次变化，避免重复记录。捕获、存储、搜索和写回逻辑需可注入测试，自动测试不得修改通用剪贴板或发送真实键盘事件。
 - 未成功使用卡片且堆栈未变化时，重新打开恢复搜索、选中项及以卡片 ID/视口偏移记录的位置，不使用计时或过期阈值；成功复制/粘贴，或自上次打开后堆栈发生新增、重复复制/使用置顶、删除、过期清理时，下次打开清空搜索并回到开头。缩略图、OCR 等元数据刷新不算堆栈变化。预览不随重开恢复。新捕获不得打断远处浏览、搜索或预览；搜索变化回到结果开头，方向键仅滚动到足够完整显示目标，删除后优先选择相邻卡片。选择与滚动请求分离，不以选中 ID 变化统一强制居中。
 
+### Sentry 错误监控
+
+- Sentry Cocoa 通过 Swift Package Manager 接入，应用在 `applicationDidFinishLaunching` 的最早阶段初始化；没有配置 DSN 时完全禁用，不创建本地事件队列或网络请求。
+- Sentry 项目为 `assassinor/minitools`，平台为 `apple-macos`。DSN 不写入 Git、文档、日志或回复；发行组装脚本只在进程环境存在 `SENTRY_DSN` 时把它注入最终 app 的 `Contents/Info.plist:SentryDSN`。环境可用 `SENTRY_ENVIRONMENT` 注入，默认 `production`；release 默认由 Bundle ID 和 `CFBundleShortVersionString` 组成，也可由 `SENTRY_RELEASE` 注入。
+- 错误采样率为 100%，性能 trace 采样率为 5%；关闭默认 PII、网络 breadcrumbs，并在 `beforeSend` 清除 user、request、serverName、extra、breadcrumbs，只保留 `feature` 与 `source` 标签。剪贴板内容、窗口标题、URL、路径和本机身份不作为 Sentry 字段发送。
+- 当前阶段只验证配置解析、无 DSN 不启动和环境注入优先级；没有在本机启动 app，也没有上传 dSYM。原生 dSYM 上传应在未来 Developer ID 发行 lane 使用安全的 Sentry CLI 凭据单独配置，不能把 token 放入仓库或普通日志。真实 Sentry 事件验证使用一次无敏感信息的合成错误，结果记录在接入任务交接中，不作为应用运行时验收。
+
 ### Safari 窗口
 
 - 面板显示不等待 AX 全量读取；有同一 Safari 启动实例的快照时先显示缓存列表及其尺寸，否则显示读取状态。后台刷新失败保留有效快照；窗口标识包含进程及启动时间，执行前重新验证，重启后缓存失效。

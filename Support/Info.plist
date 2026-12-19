@@ -26,6 +26,10 @@
 	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>SentryDSN</key>
+	<string></string>
+	<key>SentryEnvironment</key>
+	<string>production</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>SUEnableAutomaticChecks</key>
