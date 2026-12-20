@@ -32,6 +32,21 @@ appcast.xml。两个 feed 都在同一次签名构建后生成，正式提升只
 滚动 `beta` Release 只更新 feed；不可变候选不移动。完整验收保留 tag、run、tree、SHA、
 Developer ID、公证、helper、arm64 和 Sparkle 签名证据，不启动本地应用。
 
+## Sentry 发行关联
+
+发行构建会在 CI 保留主应用和合盖 helper 的 dSYM，路径为 `dist/symbols/`。配置
+GitHub Actions Secret `SENTRY_AUTH_TOKEN` 后，`beta.yml` 使用与应用一致的
+`com.omzcj.minitools@<CFBundleShortVersionString>` 创建并完成 Sentry release，关联准确候选
+提交，上传 dSYM，并记录 `staging` deploy。`promote` 完成同一 ZIP 的正式提升后，只记录
+同一 release 的 `production` deploy，不重新构建或上传另一份制品。Secret 缺失时这些步骤跳过，
+不能把没有 Sentry release 证据的候选描述成已完成监控接入。
+
+该 CI 关联只用于符号化和版本追踪。应用仍只从启动进程的 `SENTRY_DSN` 环境变量读取 DSN，
+不会把 DSN 写入 app、Info.plist 或持久化配置。Finder、Sparkle 和 Homebrew 的普通启动没有
+仓库内的 DSN 注入机制，Beta 若要产生 staging 事件还必须由外部启动环境同时提供
+`SENTRY_ENVIRONMENT=staging`。Sentry release/deploy 记录和 `sentry-smoke` 合成事件都不能
+替代桌面运行时上报验收。
+
 ## 更新渠道
 
 应用状态菜单提供“检查更新…”，通过 Sparkle 读取 GitHub Latest Release 的签名

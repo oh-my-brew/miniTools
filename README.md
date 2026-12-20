@@ -124,7 +124,7 @@ DS_Store 管理默认关闭。开启后使用 FSEvents 监听磁盘根目录，�
 
 自动化测试统一交由 GitHub Actions 执行，开发机无需安装 Swift/Xcode 或先运行本地测试。
 
-错误监控使用 Sentry Cocoa。DSN 只从启动进程的 `SENTRY_DSN` 环境变量读取，不写入 app 包或其他持久化配置，仓库不保存 DSN/token；未注入 DSN 时不启用 Sentry。错误事件默认全量采样，性能 trace 采样 5%，并清除用户、请求、额外字段和 breadcrumbs 等可能包含本机内容的数据。
+错误监控使用 Sentry Cocoa。DSN 只从启动进程的 `SENTRY_DSN` 环境变量读取，不写入 app 包或其他持久化配置，仓库不保存 DSN/token；未注入 DSN 时不启用 Sentry。错误事件默认全量采样，性能 trace 采样 5%，并清除用户、请求、额外字段和 breadcrumbs 等可能包含本机内容的数据。Developer ID 发行 CI 会在配置 `SENTRY_AUTH_TOKEN` 时上传 app/helper 的 dSYM，并把 Beta 与正式提升关联到同一 Sentry release。正常 Finder、Sparkle 和 Homebrew 启动仍需外部进程环境提供 `SENTRY_DSN`，CI release 记录不代表桌面运行时已上报。
 源码 PR 与主分支 CI、发行候选使用同一个 `Scripts/ci-check.sh` 入口，在 macOS runner
 完成 Swift 单元测试、发行回归测试和配置/脚本校验。正式版仍须等待准确候选的必需检查通过。
 自动化不会启动应用或操作真实系统状态，真实交互与权限是否验收需单独说明。
