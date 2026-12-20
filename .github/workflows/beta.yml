@@ -108,6 +108,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ needs.prepare.outputs.candidate }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -162,6 +163,30 @@ jobs:
           APPLE_CI_PUBLISH: 'false'
           FASTLANE_SKIP_UPDATE_CHECK: '1'
         run: bundle exec fastlane fast_beta
+      - name: Check Sentry release credentials
+        id: sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          if [[ -n "${SENTRY_AUTH_TOKEN:-}" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create Sentry candidate release and upload dSYMs
+        if: steps.existing.outputs.reused != 'true' && steps.sentry.outputs.configured == 'true'
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3.9.2
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: assassinor
+          SENTRY_PROJECT: minitools
+        with:
+          release: com.omzcj.minitools@${{ env.VERSION }}
+          environment: staging
+          debug_files: dist/symbols/MiniTools.dSYM dist/symbols/MiniToolsPowerHelper.dSYM
+          set_commits: auto
+          finalize: true
+          disable_telemetry: true
       - name: Generate signed Beta and stable update feeds from the same ZIP
         if: steps.existing.outputs.reused != 'true'
         env:
@@ -200,6 +225,13 @@ jobs:
             dist/*.sha256
             dist/release-manifest.json
             dist/appcast*.xml
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.existing.outputs.reused != 'true'
+        with:
+          name: candidate-${{ github.run_id }}-sentry-symbols
+          retention-days: 7
+          path: dist/symbols
           if-no-files-found: error
 
   beta:
@@ -256,3 +288,26 @@ jobs:
           persist-credentials: false
       - name: Protected merge and same-artifact automatic promotion
         run: python3 .release-automation/scripts/fast_release.py promote
+      - name: Check Sentry release credentials
+        id: sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          if [[ -n "${SENTRY_AUTH_TOKEN:-}" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Record Sentry production deploy for the promoted release
+        if: steps.sentry.outputs.configured == 'true'
+        uses: getsentry/action-release@83a53cd388fe80bdcb17f99958e3639774b6df01 # v3.9.2
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: assassinor
+          SENTRY_PROJECT: minitools
+        with:
+          release: com.omzcj.minitools@${{ needs.prepare.outputs.version }}
+          environment: production
+          set_commits: skip
+          finalize: true
+          disable_telemetry: true

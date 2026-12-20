@@ -7,6 +7,7 @@ EXECUTABLE_NAME="MiniTools"
 HELPER_EXECUTABLE_NAME="MiniToolsPowerHelper"
 APP_DIR="${APP_OUTPUT_PATH:-"$ROOT/dist/miniTools.app"}"
 BUILD_DIR="$ROOT/.build/release-arm64"
+DEBUG_SYMBOLS_DIR="${DEBUG_SYMBOLS_DIR:-"$ROOT/dist/symbols"}"
 SIGN_IDENTITY="${CODE_SIGN_IDENTITY:?Set CODE_SIGN_IDENTITY to a code-signing identity.}"
 
 if [[ ! "$VERSION" =~ ^([0-9]{4}\.[0-9]{2}\.[0-9]{2})\.[1-9][0-9]*$ ]]; then
@@ -25,6 +26,8 @@ BUILD_ARGUMENTS=(
     -c release
     --triple arm64-apple-macosx26.0
     --scratch-path "$BUILD_DIR"
+    -Xswiftc
+    -g
 )
 swift build "${BUILD_ARGUMENTS[@]}"
 BIN_DIR="$(swift build "${BUILD_ARGUMENTS[@]}" --show-bin-path)"
@@ -45,6 +48,15 @@ if [[ "$HELPER_ARCHITECTURES" != "arm64" ]]; then
     exit 1
 fi
 
+mkdir -p "$DEBUG_SYMBOLS_DIR"
+rm -rf \
+    "$DEBUG_SYMBOLS_DIR/MiniTools.dSYM" \
+    "$DEBUG_SYMBOLS_DIR/MiniToolsPowerHelper.dSYM"
+dsymutil "$EXECUTABLE_PATH" \
+    -o "$DEBUG_SYMBOLS_DIR/MiniTools.dSYM"
+dsymutil "$HELPER_EXECUTABLE_PATH" \
+    -o "$DEBUG_SYMBOLS_DIR/MiniToolsPowerHelper.dSYM"
+
 APP_VERSION="$VERSION" \
 APP_BUILD="${APP_BUILD:-1}" \
 CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
@@ -54,3 +66,4 @@ MINITOOLS_SPARKLE_FRAMEWORK_PATH="$SPARKLE_FRAMEWORK_PATH" \
 
 echo "Architectures: $ARCHITECTURES"
 echo "Helper architectures: $HELPER_ARCHITECTURES"
+echo "Debug symbols: $DEBUG_SYMBOLS_DIR"
