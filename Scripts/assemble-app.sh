@@ -58,16 +58,6 @@ fi
 /usr/libexec/PlistBuddy \
     -c "Set :CFBundleVersion $APP_BUILD" \
     "$CONTENTS_DIR/Info.plist"
-if [[ -n "${SENTRY_DSN:-}" ]]; then
-    /usr/libexec/PlistBuddy \
-        -c "Set :SentryDSN $SENTRY_DSN" \
-        "$CONTENTS_DIR/Info.plist"
-fi
-if [[ -n "${SENTRY_ENVIRONMENT:-}" ]]; then
-    /usr/libexec/PlistBuddy \
-        -c "Set :SentryEnvironment $SENTRY_ENVIRONMENT" \
-        "$CONTENTS_DIR/Info.plist"
-fi
 
 SIGN_ARGUMENTS=(--force --sign "$SIGN_IDENTITY")
 if [[ "$SIGN_IDENTITY" == "Developer ID Application:"* ]]; then

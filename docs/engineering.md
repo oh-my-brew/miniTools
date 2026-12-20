@@ -72,7 +72,7 @@
 ### Sentry 错误监控
 
 - Sentry Cocoa 通过 Swift Package Manager 接入，应用在 `applicationDidFinishLaunching` 的最早阶段初始化；没有配置 DSN 时完全禁用，不创建本地事件队列或网络请求。
-- Sentry 项目为 `assassinor/minitools`，平台为 `apple-macos`。DSN 不写入 Git、文档、日志或回复；发行组装脚本只在进程环境存在 `SENTRY_DSN` 时把它注入最终 app 的 `Contents/Info.plist:SentryDSN`。环境可用 `SENTRY_ENVIRONMENT` 注入，默认 `production`；release 默认由 Bundle ID 和 `CFBundleShortVersionString` 组成，也可由 `SENTRY_RELEASE` 注入。
+- Sentry 项目为 `assassinor/minitools`，平台为 `apple-macos`。DSN 不写入 Git、app 包、文档、日志或回复，只从启动进程的 `SENTRY_DSN` 环境变量读取；没有该变量时不启用 Sentry。环境可用 `SENTRY_ENVIRONMENT` 注入，默认 `production`；release 默认由 Bundle ID 和 `CFBundleShortVersionString` 组成，也可由 `SENTRY_RELEASE` 注入。上述覆盖均不落盘。
 - 错误采样率为 100%，性能 trace 采样率为 5%；关闭默认 PII、网络 breadcrumbs，并在 `beforeSend` 清除 user、request、serverName、extra、breadcrumbs，只保留 `feature` 与 `source` 标签。剪贴板内容、窗口标题、URL、路径和本机身份不作为 Sentry 字段发送。
 - 当前阶段只验证配置解析、无 DSN 不启动和环境注入优先级；没有在本机启动 app，也没有上传 dSYM。原生 dSYM 上传应在未来 Developer ID 发行 lane 使用安全的 Sentry CLI 凭据单独配置，不能把 token 放入仓库或普通日志。真实 Sentry 事件验证使用一次无敏感信息的合成错误，结果记录在接入任务交接中，不作为应用运行时验收。
 

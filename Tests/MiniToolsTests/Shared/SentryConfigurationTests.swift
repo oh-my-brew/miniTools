@@ -7,7 +7,8 @@ final class SentryConfigurationTests: XCTestCase {
             info: [
                 "CFBundleIdentifier": "com.omzcj.minitools",
                 "CFBundleShortVersionString": "2026.11.24.3",
-                "SentryDSN": ""
+                "SentryDSN": "ignored-plist-value",
+                "SentryEnvironment": "ignored-plist-environment"
             ],
             environment: [:]
         )
@@ -19,13 +20,13 @@ final class SentryConfigurationTests: XCTestCase {
         XCTAssertEqual(configuration.tracesSampleRate, 0.05)
     }
 
-    func testEnvironmentInjectionOverridesPlistWithoutPersistingTheDSN() {
+    func testEnvironmentInjectionIsTheOnlySentryConfigurationSource() {
         let configuration = MiniToolsSentryConfiguration.from(
             info: [
                 "CFBundleIdentifier": "com.omzcj.minitools",
                 "CFBundleShortVersionString": "2026.11.24.3",
-                "SentryDSN": "plist-value",
-                "SentryEnvironment": "production"
+                "SentryDSN": "ignored-plist-value",
+                "SentryEnvironment": "ignored-plist-environment"
             ],
             environment: [
                 "SENTRY_DSN": "environment-value",
@@ -42,10 +43,13 @@ final class SentryConfigurationTests: XCTestCase {
     func testWhitespaceOnlyInjectionIsDisabled() {
         let configuration = MiniToolsSentryConfiguration.from(
             info: [
-                "SentryDSN": " \n\t ",
-                "SentryEnvironment": " \n\t "
+                "CFBundleIdentifier": "com.omzcj.minitools",
+                "CFBundleShortVersionString": "2026.11.24.3"
             ],
-            environment: [:]
+            environment: [
+                "SENTRY_DSN": " \n\t ",
+                "SENTRY_ENVIRONMENT": " \n\t "
+            ]
         )
 
         XCTAssertNil(configuration.dsn)

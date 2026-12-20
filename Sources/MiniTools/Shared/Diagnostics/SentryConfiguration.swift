@@ -12,10 +12,10 @@ struct MiniToolsSentryConfiguration: Equatable, Sendable {
         info: [String: Any] = Bundle.main.infoDictionary ?? [:],
         environment: [String: String] = ProcessInfo.processInfo.environment
     ) -> Self {
+        // Keep the DSN and overrides in the launching process environment only.
+        // They must never become part of the app bundle or another persisted config.
         let dsn = firstNonEmpty(environment["SENTRY_DSN"])
-            ?? firstNonEmpty(info["SentryDSN"] as? String)
         let configuredEnvironment = firstNonEmpty(environment["SENTRY_ENVIRONMENT"])
-            ?? firstNonEmpty(info["SentryEnvironment"] as? String)
             ?? "production"
         let bundleIdentifier = (info["CFBundleIdentifier"] as? String) ?? "com.omzcj.minitools"
         let version = (info["CFBundleShortVersionString"] as? String) ?? "unknown"
