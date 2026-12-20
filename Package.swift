@@ -15,6 +15,10 @@ let package = Package(
         .package(
             url: "https://github.com/sparkle-project/Sparkle",
             exact: "2.10.0"
+        ),
+        .package(
+            url: "https://github.com/getsentry/sentry-cocoa",
+            exact: "9.37.1"
         )
     ],
     targets: [
@@ -29,7 +33,8 @@ let package = Package(
             name: "MiniTools",
             dependencies: [
                 "MiniToolsPowerSupport",
-                .product(name: "Sparkle", package: "Sparkle")
+                .product(name: "Sparkle", package: "Sparkle"),
+                .product(name: "SentrySPM", package: "sentry-cocoa")
             ],
             path: "Sources/MiniTools",
             linkerSettings: [

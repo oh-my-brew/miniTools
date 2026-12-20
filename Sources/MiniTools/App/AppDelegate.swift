@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        MiniToolsSentryConfiguration.from().start()
         appController = AppController(applicationContext: applicationContext)
         appController?.start()
     }
