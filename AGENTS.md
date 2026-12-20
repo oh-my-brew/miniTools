@@ -97,3 +97,4 @@ CODE_SIGN_IDENTITY="Apple Development: Name (TEAMID)" ./Scripts/build-app.sh
 - AppKit/SwiftUI 桥接处尤其注意主线程、窗口生命周期、隐式动画和异步回调越界。
 - 添加新功能时同步检查设置入口、`AppCommand`、快捷键/鼠标可分配性、状态栏文案和测试，但不要为了“统一”制造没有实际复用价值的抽象。
 - 用户可见行为、默认值、权限或发行方式发生变化时，同步更新 README、DISTRIBUTION 和本文件中对应部分。
+- Sentry 接入保持可选且默认无 DSN：依赖使用 SwiftPM 的 `SentrySPM`，DSN 只从启动进程的 `SENTRY_DSN` 环境变量读取，不写入 app 包或其他持久化配置，不得提交或打印；环境和 release 也只接受进程环境覆盖。错误全量采样、trace 采样 5%，发送前移除用户/请求/额外字段/breadcrumbs，仅保留有限标签。项目级真实上报验证使用无敏感数据的合成事件，不启动本机应用替代运行时验收；当前阶段不发布版本。
